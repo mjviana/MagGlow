@@ -43,32 +43,7 @@ The glowing bar at the top previews your lights and names the scene that's playi
 | **Minas Tirith** | The White City at dawn | **Eye of Sauron** | It sees you |
 | **Grey Havens** | The last ship west | **Paths of the Dead** | Ghostly green mist |
 
-## Not a Tolkien fan? Bring your own theme
-
-The scenes live in one plain text file, [`MagGlow/scenes.json`](MagGlow/scenes.json). Edit them, delete them or replace them all:
-
-```json
-[
-  {
-    "name": "Space",
-    "scenes": [
-      {
-        "name": "Mars",
-        "description": "Red dust at sunset",
-        "colours": ["#FF4400", "#661100", "#FFB070"],
-        "motion": "Flow",
-        "secondsPerStep": 6
-      }
-    ]
-  }
-]
-```
-
-- **colours:** 1 to 7 colour codes.
-- **motion:** `Flow`, `Wheel`, `Fade`, `Pulse`, `Highlight` or `Random`.
-- **secondsPerStep:** from 0.1 (fast) to 60 (slow).
-
-Add more blocks for more themes. Then run `install.ps1` (see below) to put your scenes in the app. If there's a mistake in the file, the Scenes screen tells you what to fix.
+Not a Tolkien fan? [Make your own theme](#make-your-own-theme) in a few minutes.
 
 ## Get started
 
@@ -93,6 +68,79 @@ Now pick up your phone:
 3. Tap **Connect to API**.
 
 MagGlow notices within a couple of seconds and the screen disappears. You won't see it again unless you reset the strip or move to another PC.
+
+## Make your own theme
+
+All the scenes come from one text file, [`MagGlow/scenes.json`](MagGlow/scenes.json). You don't need to write any code. Here's how to add a small **Space** theme:
+
+**1. Open the file.** Open `MagGlow/scenes.json` in any text editor, such as Notepad.
+
+**2. Add your theme.** Find the first line that contains only `[` and paste this right below it:
+
+```json
+  {
+    "name": "Space",
+    "scenes": [
+      {
+        "name": "Mars",
+        "description": "Red dust at sunset",
+        "colours": ["#FF4400", "#661100", "#FFB070"],
+        "motion": "Flow",
+        "secondsPerStep": 6
+      },
+      {
+        "name": "Nebula",
+        "description": "Clouds of new stars",
+        "colours": ["#5B2BFF", "#FF3FA4", "#00C2FF"],
+        "motion": "Fade",
+        "secondsPerStep": 8
+      }
+    ]
+  },
+```
+
+**3. Update the app.** Save the file and run the install command again:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+**4. Play it.** MagGlow opens by itself. Go to **Scenes**, and your theme is there:
+
+<div align="center"><img src="docs/theme.webp" width="640" alt="Scenes screen with the new Space theme, containing Mars and Nebula, above Middle-earth"></div>
+
+### What each setting does
+
+| Setting | What it does | Allowed values |
+|---|---|---|
+| `name` | The title on the card. Each scene needs a different one. | Any text |
+| `description` | The small line under the title. Optional. | Any text |
+| `colours` | The colours of the scene, in order. | 1 to 7 colour codes, like `"#FF4400"` |
+| `motion` | How the colours move. `Flow` if you leave it out. | One of the six below |
+| `secondsPerStep` | How long each colour change takes. 4 if you leave it out. | 0.1 (fast) to 60 (slow) |
+
+> [!TIP]
+> Need a colour code? Pick a colour on MagGlow's **Colour** screen and copy the code shown there.
+
+### Choose a motion
+
+These all use the same three colours: `"#FF2D55"`, `"#FFBE1E"` and `"#1E78FF"`.
+
+| Motion | Looks like | What happens |
+|---|---|---|
+| **Flow** | <img src="docs/motions/flow.webp" width="300" alt="Animation of the Flow motion"> | Each colour pours in from one end and pushes out the last one. |
+| **Wheel** | <img src="docs/motions/wheel.webp" width="300" alt="Animation of the Wheel motion"> | All the colours blend into one gradient that keeps moving along the strip. |
+| **Fade** | <img src="docs/motions/fade.webp" width="300" alt="Animation of the Fade motion"> | The whole strip changes together, from one colour to the next. |
+| **Pulse** | <img src="docs/motions/pulse.webp" width="300" alt="Animation of the Pulse motion"> | Each colour swells and dims, like a slow heartbeat. |
+| **Highlight** | <img src="docs/motions/highlight.webp" width="300" alt="Animation of the Highlight motion"> | Mostly the first colour, with the others appearing here and there. |
+| **Random** | <img src="docs/motions/random.webp" width="300" alt="Animation of the Random motion"> | Different parts of the strip change colour at random. |
+
+<sub>These are illustrations based on Nanoleaf's descriptions. The exact look on your strip may differ a little.</sub>
+
+### Good to know about themes
+
+- **Only want your own?** Delete the Middle-earth block. To show only the scenes stored on your strip, leave just `[]` in the file.
+- **Made a mistake?** MagGlow skips that scene and tells you what to fix at the top of the Scenes screen.
 
 ## Will it work with my strip?
 
