@@ -154,7 +154,17 @@ These all use the same three colours: `"#FF2D55"`, `"#FFBE1E"` and `"#1E78FF"`.
 
 - **Keep MagGlow open while painting.** It sends the picture continuously. Colours, scenes and effects carry on without it.
 - **Use it on a network you trust.** The strip only accepts unencrypted commands on the local network.
-- **Your strip's access key stays on your PC**, encrypted for your Windows account in `%USERPROFILE%\.magglow`.
+
+## Where your strip's key is kept
+
+When you pair, the strip gives MagGlow an access key. MagGlow needs it to control your lights.
+
+- **Where it is:** in `%USERPROFILE%\.magglow\settings.json`, outside this project, so it can't end up in your repository by accident. Everyone who installs MagGlow pairs with their own strip and gets their own key.
+- **How it's protected:** it's encrypted with [Windows Data Protection](https://learn.microsoft.com/dotnet/standard/security/how-to-use-data-protection) for your Windows account. Windows manages the encryption key, and MagGlow never stores or sees it. Copying the file to another PC or Windows account doesn't reveal the access key.
+- **What it doesn't protect against:** programs running under your own Windows account can decrypt it. It's also sent unencrypted over your local network with each command, because that's all the strip supports.
+- **How to start over:** close MagGlow, delete `settings.json` and pair again.
+
+The code is in [`Settings.cs`](MagGlow/Settings.cs).
 
 ## For developers
 
