@@ -160,6 +160,7 @@ These all use the same three colours: `"#FF2D55"`, `"#FFBE1E"` and `"#1E78FF"`.
 ## Good to know
 
 - **Keep MagGlow open while painting.** It sends the picture continuously. Colours, scenes and effects carry on without it.
+- **The lights turn off with your PC** when it shuts down, restarts or signs out, as long as MagGlow is open or minimised. You can switch this off in Settings, behind the gear.
 - **Use it on a network you trust.** The strip only accepts unencrypted commands on the local network.
 
 ## Where your strip's key is kept

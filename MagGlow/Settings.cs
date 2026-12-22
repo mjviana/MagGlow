@@ -14,6 +14,7 @@ public class Settings
     public string Host { get; set; } = "";
     public int Port { get; set; }
     public string SecretToken { get; set; } = "";
+    public bool OffAtShutdown { get; set; } = true;
 
     public string? GetToken()
     {

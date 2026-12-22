@@ -23,6 +23,7 @@ public partial class App : Application
                 w.Activate();
             }), null, Timeout.Infinite, false);
         }
+        SessionEnding += (_, _) => (MainWindow as MagGlow.MainWindow)?.TurnOffForShutdown();
         new MainWindow(demo, s >= 0 ? e.Args[s + 1] : null).Show();
     }
 }

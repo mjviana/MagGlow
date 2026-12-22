@@ -38,7 +38,7 @@ public partial class MainWindow : Window
         }
         Wheel.Picked += WheelPicked; Paint.Brush = () => Wheel.Value; Paint.Painted += () => { Mark(null); SetLook(Paint.Colours); _want.Paint = true; Push(); };
         BuildMotions(Motion.All); BuildChips(); SpeedLabel(); EffectName.Text = "My effect";
-        SetLook([Wheel.Value]); Hex.Text = "#" + Wheel.Value.Hex; BriText.Text = "80%"; _ready = true;
+        SetLook([Wheel.Value]); Hex.Text = "#" + Wheel.Value.Hex; BriText.Text = "80%"; OffSwitch.IsChecked = _settings.OffAtShutdown; _ready = true;
         Loaded += async (_, _) => { if (_shots != null) await Capture(); else await Run(); };
         Loaded += async (_, _) => await KeepPainting();
         Closed += (_, _) => { _stop.Cancel(); _api?.Dispose(); _fake?.Dispose(); };
@@ -63,6 +63,31 @@ public partial class MainWindow : Window
     void Lost() { _api?.Dispose(); _api = null; _streaming = false; Status("Can't reach the strip. Trying again…"); }
     void Forget() { _api?.Dispose(); _api = null; if (!_demo) { _settings.SetToken(null); _settings.Save(); } }
     void Status(string s) => StatusText.Text = s;
+
+    void Gear_Click(object s, RoutedEventArgs e)
+    {
+        SettingsPanel.Visibility = Visibility.Visible; Done.Focus();
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut }; var t = TimeSpan.FromMilliseconds(220);
+        SettingsPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, t));
+        foreach (var p in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty }) SheetScale.BeginAnimation(p, new DoubleAnimation(.94, 1, t) { EasingFunction = ease });
+    }
+    void CloseSettings() { SettingsPanel.Visibility = Visibility.Collapsed; Gear.Focus(); }
+    void Done_Click(object s, RoutedEventArgs e) => CloseSettings();
+    void SettingsPanel_Click(object s, MouseButtonEventArgs e) { if (e.OriginalSource == SettingsPanel) CloseSettings(); }
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && SettingsPanel.IsVisible) { CloseSettings(); e.Handled = true; }
+        base.OnPreviewKeyDown(e);
+    }
+
+    void OffSwitch_Click(object s, RoutedEventArgs e) { _settings.OffAtShutdown = OffSwitch.IsChecked == true; if (!_demo) _settings.Save(); }
+    /// <summary>Windows closes the app right after this returns, so it waits (briefly) for the strip to answer.</summary>
+    public void TurnOffForShutdown()
+    {
+        if (!_settings.OffAtShutdown || _api is not { } a) return;
+        _streaming = false;
+        try { Task.Run(() => a.SetStateAsync(on: false)).Wait(3000); } catch (AggregateException) { }
+    }
 
     async Task Connect()
     {

@@ -9,7 +9,8 @@
       <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="104"/><RowDefinition Height="52"/><RowDefinition/><RowDefinition Height="66"/></Grid.RowDefinitions>
       <StackPanel VerticalAlignment="Center"><TextBlock x:Name="NameText" Text="MagGlow" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="SemiBold"/>
         <TextBlock x:Name="StatusText" Text="Looking for your strip…" Foreground="{StaticResource Dim}" FontSize="13"/></StackPanel>
-      <ToggleButton x:Name="Power" Style="{StaticResource Switch}" HorizontalAlignment="Right" Margin="0,0,92,0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="Power" Click="Power_Click"/>
+      <ToggleButton x:Name="Power" Style="{StaticResource Switch}" HorizontalAlignment="Right" Margin="0,0,130,0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="Power" Click="Power_Click"/>
+      <Button x:Name="Gear" Style="{StaticResource Chrome}" Content="&#xE713;" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,76,0" ToolTip="Settings" AutomationProperties.Name="Settings" Click="Gear_Click"/>
 
       <Grid Grid.Row="1" Margin="0,26,0,22">
         <Border x:Name="Glow" CornerRadius="26" Margin="16,12,16,-12"><Border.Effect><BlurEffect Radius="55"/></Border.Effect></Border>
@@ -55,6 +56,19 @@
         <TextBlock x:Name="BriText" DockPanel.Dock="Right" Width="58" TextAlignment="Right" FontSize="16" VerticalAlignment="Center"/>
         <l:PillSlider x:Name="Bri" Minimum="1" Maximum="100" Value="80" Height="42" AutomationProperties.Name="Brightness" ValueChanged="Bri_Changed"/>
       </DockPanel>
+    </Grid>
+
+    <Grid x:Name="SettingsPanel" Visibility="Collapsed" Background="#B30B0B0F" KeyboardNavigation.TabNavigation="Cycle" MouseLeftButtonDown="SettingsPanel_Click">
+      <Border x:Name="Sheet" Width="460" VerticalAlignment="Center" Background="#1C1C22" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="30" Padding="28,24,28,28" RenderTransformOrigin=".5,.5">
+        <Border.RenderTransform><ScaleTransform x:Name="SheetScale"/></Border.RenderTransform>
+        <StackPanel>
+          <DockPanel Margin="4,0,0,22"><Button x:Name="Done" DockPanel.Dock="Right" Content="Done" Style="{StaticResource Primary}" Click="Done_Click"/><TextBlock Text="Settings" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+          <Border Background="{StaticResource Card}" CornerRadius="18" Padding="18,14">
+            <DockPanel><ToggleButton x:Name="OffSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="Turn off with this PC" Click="OffSwitch_Click"/><TextBlock Text="Turn off with this PC" FontSize="16" VerticalAlignment="Center"/></DockPanel>
+          </Border>
+          <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" LineHeight="19" Margin="18,10,18,0" Text="Your lights go off when Windows shuts down, restarts or signs out. Keep MagGlow open or minimised for this to work."/>
+        </StackPanel>
+      </Border>
     </Grid>
 
     <Grid x:Name="PairPanel" Visibility="Collapsed" Background="#D90B0B0F">

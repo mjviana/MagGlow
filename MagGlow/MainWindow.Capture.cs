@@ -96,6 +96,11 @@ public partial class MainWindow
         Tab(0); Click((Button)Swatches.Children[0]); await Task.Delay(400); int sent = _fake!.Frames; await Expect("colour ends painting", () => !_streaming && _fake.Frames == sent && Marked() == ""); 
         await _api!.PlaySceneAsync("Candy"); _touched = DateTime.MinValue; await Refresh(); await Expect("scene started from the phone is marked", () => Marked() == "Candy" && NowText.Text == "Candy"); Tab(3);
         Power.IsChecked = false; Power_Click(this, new()); await Expect("power", () => !_fake!.State["on"]!["value"]!.GetValue<bool>());
+        bool On() => _fake!.State["on"]!["value"]!.GetValue<bool>();
+        await _api!.SetStateAsync(on: true); OffSwitch.IsChecked = false; OffSwitch_Click(this, new()); TurnOffForShutdown(); await Expect("lights stay on at shutdown when switched off", On);
+        OffSwitch.IsChecked = true; OffSwitch_Click(this, new()); TurnOffForShutdown(); await Expect("lights turn off at shutdown", () => !On());
+        Tab(1); Click(Gear); await Expect("settings open", () => SettingsPanel.IsVisible && OffSwitch.IsChecked == true); await Shot("6-settings");
+        Click(Done); await Expect("settings close", () => !SettingsPanel.IsVisible); await Shot("7-closed");
         ShowPairing("Secretlab MAGRGB 50C"); await Shot("5-pair");
         File.WriteAllLines(Path.Combine(_shots!, "log.txt"), log); Close();
     }
