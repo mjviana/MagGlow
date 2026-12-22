@@ -57,9 +57,17 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 This builds MagGlow and adds it to your desktop and Start menu.
 
-**2. Pair, just once.** Open MagGlow. When it finds your strip, open the strip's settings in the Nanoleaf phone app and tap **Connect to API**.
+**2. Pair, just once.** Open MagGlow. The first time, it looks for your strip and shows this screen:
 
-That's it. From then on, MagGlow reconnects by itself.
+<div align="center"><img src="docs/pair.webp" width="640" alt="First-time screen saying Found your strip, and asking you to tap Connect to API in the Nanoleaf phone app"></div>
+
+Now pick up your phone:
+
+1. Open the **Nanoleaf** app.
+2. Go to the settings of your strip.
+3. Tap **Connect to API**.
+
+MagGlow notices within a couple of seconds and the screen disappears. You won't see it again unless you reset the strip or move to another PC.
 
 ## Will it work with my strip?
 

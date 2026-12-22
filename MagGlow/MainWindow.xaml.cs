@@ -82,9 +82,15 @@ public partial class MainWindow : Window
         await Use(new StripApi(f.Host, f.Port, token));
     }
 
+    void ShowPairing(string name)
+    {
+        PairPanel.Visibility = Visibility.Visible;
+        PairTitle.Text = "Found your strip"; PairText.Text = $"{name}\n\nOn your phone, open the Nanoleaf app, go to this strip's settings and tap “Connect to API”."; PairState.Text = "Waiting for you to tap it…";
+    }
+
     async Task<string?> Pair(Found f)
     {
-        PairTitle.Text = "Found your strip"; PairText.Text = $"{f.Name}\n\nOn your phone, open the Nanoleaf app, go to this strip's settings and tap “Connect to API”."; PairState.Text = "Waiting for you to tap it…";
+        ShowPairing(f.Name);
         using var a = new StripApi(f.Host, f.Port);
         for (int bad = 0; bad < 5;)
         {

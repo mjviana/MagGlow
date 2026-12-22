@@ -20,7 +20,9 @@ public partial class MainWindow
 
     async Task Record()
     {
-        await Connect(); Directory.CreateDirectory(_shots!); NameText.Text = "Secretlab MAGRGB"; Status("Connected"); Dimmer(); await Task.Delay(600);
+        // The first-time screen, before any strip is connected
+        Directory.CreateDirectory(_shots!); ShowPairing("Secretlab MAGRGB"); await Task.Delay(500); SavePicture(Path.Combine(_shots!, "pair.png"), 2);
+        await Connect(); NameText.Text = "Secretlab MAGRGB"; Status("Connected"); Dimmer(); await Task.Delay(600);
         string At(string n) => Path.Combine(_shots!, n + ".png");
         void Tab(int i) => ((RadioButton)Tabs.Children[i]).IsChecked = true;
         void Press(Button b) => b.RaiseEvent(new(Button.ClickEvent));
@@ -33,29 +35,31 @@ public partial class MainWindow
         Tab(3); Rainbow_Click(this, new()); await Still("paint");
         Clear_Click(this, new()); Tab(0); Aim(Rgb.FromHsv(265, .85)); PickColour(); await Task.Delay(500);
 
-        // Animated demo, with a drawn mouse pointer
+        // Animated demo, with a drawn mouse pointer. Recorded in slow motion so large frames keep up; times.txt has normal speed.
+        const double Slow = 2.3; Task Wait(int ms) => Task.Delay((int)(ms * Slow));
+        _drift.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromSeconds(9 * Slow)) { RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever });
         var tip = new TranslateTransform(560, 420);
         var pointer = new System.Windows.Shapes.Path { Data = Geometry.Parse("M0,0 L0,22 L5.5,17 L9,25 L13,23.2 L9.6,15.6 L17,15.6 Z"), Fill = Brushes.White, Stroke = Brushes.Black, StrokeThickness = 1.4, RenderTransform = tip, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
         Root.Children.Add(pointer);
         bool rolling = true; var times = new List<string>(); var clock = System.Diagnostics.Stopwatch.StartNew();
-        async Task Roll() { for (int n = 0; rolling; n++) { long t = clock.ElapsedMilliseconds; times.Add(t.ToString()); SavePicture(At($"f{n:0000}"), 1); await Task.Delay((int)Math.Max(1, 66 - (clock.ElapsedMilliseconds - t))); } times.Add(clock.ElapsedMilliseconds.ToString()); }
+        async Task Roll() { for (int n = 0; rolling; n++) { long t = clock.ElapsedMilliseconds; times.Add(((int)(t / Slow)).ToString()); SavePicture(At($"f{n:0000}"), 1.5); await Task.Delay((int)Math.Max(1, 66 * Slow - (clock.ElapsedMilliseconds - t))); } times.Add(((int)(clock.ElapsedMilliseconds / Slow)).ToString()); }
         var roll = Roll();
         Point Mid(FrameworkElement e, double fx = .5, double fy = .5) => e.TranslatePoint(new(e.ActualWidth * fx, e.ActualHeight * fy), Root);
         async Task Glide(int ms, Func<double, Point> where, Action<double>? act = null)
         {
             var w = System.Diagnostics.Stopwatch.StartNew(); double k;
-            do { k = Math.Min(1, w.ElapsedMilliseconds / (double)ms); double e = k * k * (3 - 2 * k); act?.Invoke(e); var p = where(e); tip.X = p.X; tip.Y = p.Y; await Task.Delay(15); } while (k < 1);
+            do { k = Math.Min(1, w.ElapsedMilliseconds / (ms * Slow)); double e = k * k * (3 - 2 * k); act?.Invoke(e); var p = where(e); tip.X = p.X; tip.Y = p.Y; await Task.Delay(15); } while (k < 1);
         }
         Task To(Point b, int ms = 550) { Point a = new(tip.X, tip.Y); return Glide(ms, e => a + (b - a) * e); }
         Point OnWheel(double h, double s) { double a = h * Math.PI / 180, r = (Wheel.ActualWidth / 2 - 12) * s; var c = Mid(Wheel); return new(c.X + Math.Cos(a) * r, c.Y + Math.Sin(a) * r); }
-        async Task Go(int i) { await To(Mid((FrameworkElement)Tabs.Children[i])); Tab(i); await Task.Delay(450); }
+        async Task Go(int i) { await To(Mid((FrameworkElement)Tabs.Children[i])); Tab(i); await Wait(450); }
 
-        await Task.Delay(500); await To(OnWheel(265, .85));
+        await Wait(500); await To(OnWheel(265, .85));
         await Glide(3000, e => OnWheel((265 + 330 * e) % 360, .85), e => { Wheel.Show((265 + 330 * e) % 360, .85); WheelPicked(); });
         Point OnBar() => Mid(Bri, .03 + .94 * (Bri.Value - 1) / 99); await To(OnBar());
         await Glide(700, _ => OnBar(), e => Bri.Value = Math.Round(80 - 55 * e)); await Glide(700, _ => OnBar(), e => Bri.Value = Math.Round(25 + 70 * e));
-        await Go(1); foreach (var n in new[] { "The Shire", "Minas Tirith", "The Balrog", "Paths of the Dead" }) { await To(Mid(Named(n))); Press(Named(n)); await Task.Delay(1300); }
-        await Go(2); var play = CreateTab.Children.OfType<DockPanel>().Last().Children.OfType<Button>().First(); await To(Mid(play)); Press(play); await Task.Delay(1500);
+        await Go(1); foreach (var n in new[] { "The Shire", "Minas Tirith", "The Balrog", "Paths of the Dead" }) { await To(Mid(Named(n))); Press(Named(n)); await Wait(1300); }
+        await Go(2); var play = CreateTab.Children.OfType<DockPanel>().Last().Children.OfType<Button>().First(); await To(Mid(play)); Press(play); await Wait(1500);
         await Go(3);
         (double H, double From, double To)[] strokes = [(205, 0, .36), (320, .36, .68), (35, .68, 1)];
         foreach (var (h, from, to) in strokes)
@@ -63,7 +67,7 @@ public partial class MainWindow
             await To(OnWheel(h, .95), 400); Wheel.Show(h, .95); await To(Mid(Paint, from + .015), 400);
             await Glide(600, e => Mid(Paint, from + .015 + (to - from - .03) * e), e => { for (int z = (int)(from * 30); z <= Math.Min(29, (from + (to - from) * e) * 30); z++) Paint.Colours[z] = Wheel.Value; Paint.Changed(); });
         }
-        var rainbow = PaintTab.Children.OfType<StackPanel>().Last().Children.OfType<Button>().ElementAt(2); await Task.Delay(400); await To(Mid(rainbow)); Press(rainbow); await Task.Delay(1500);
+        var rainbow = PaintTab.Children.OfType<StackPanel>().Last().Children.OfType<Button>().ElementAt(2); await Wait(400); await To(Mid(rainbow)); Press(rainbow); await Wait(1500);
         rolling = false; await roll; await Task.WhenAll(_saves); File.WriteAllLines(Path.Combine(_shots!, "times.txt"), times); Close();
     }
 
@@ -92,7 +96,7 @@ public partial class MainWindow
         Tab(0); Click((Button)Swatches.Children[0]); await Task.Delay(400); int sent = _fake!.Frames; await Expect("colour ends painting", () => !_streaming && _fake.Frames == sent && Marked() == ""); 
         await _api!.PlaySceneAsync("Candy"); _touched = DateTime.MinValue; await Refresh(); await Expect("scene started from the phone is marked", () => Marked() == "Candy" && NowText.Text == "Candy"); Tab(3);
         Power.IsChecked = false; Power_Click(this, new()); await Expect("power", () => !_fake!.State["on"]!["value"]!.GetValue<bool>());
-        PairPanel.Visibility = Visibility.Visible; PairTitle.Text = "Found your strip"; PairText.Text = "Secretlab MAGRGB 50C\n\nOn your phone, open the Nanoleaf app, go to this strip's settings and tap “Connect to API”."; PairState.Text = "Waiting for you to tap it…"; await Shot("5-pair");
+        ShowPairing("Secretlab MAGRGB 50C"); await Shot("5-pair");
         File.WriteAllLines(Path.Combine(_shots!, "log.txt"), log); Close();
     }
 }
