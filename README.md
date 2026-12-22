@@ -47,9 +47,16 @@ Not a Tolkien fan? [Make your own theme](#make-your-own-theme) in a few minutes.
 
 ## Get started
 
-You need Windows 10 or 11, the [.NET 11 SDK](https://dotnet.microsoft.com/download), and a strip that's already set up in the Nanoleaf phone app.
+You need a 64-bit Windows 10 or 11 PC and a strip that's already set up in the Nanoleaf phone app.
 
-**1. Install.** Download this repository, open a terminal in its folder and run:
+**1. Get MagGlow.** Choose one:
+
+**The easy way: download it.** Get the zip from the [latest release](../../releases/latest), extract it and open `MagGlow.exe`. There's nothing else to install.
+
+> [!NOTE]
+> Windows may show "Windows protected your PC" the first time, because the app isn't signed with a paid certificate. If you downloaded it from this page, choose **More info → Run anyway**.
+
+**Or build it yourself.** Install the [.NET 11 SDK](https://dotnet.microsoft.com/download), download this repository, open a terminal in its folder and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
@@ -73,7 +80,7 @@ MagGlow notices within a couple of seconds and the screen disappears. You won't 
 
 All the scenes come from one text file, [`MagGlow/scenes.json`](MagGlow/scenes.json). You don't need to write any code. Here's how to add a small **Space** theme:
 
-**1. Open the file.** Open `MagGlow/scenes.json` in any text editor, such as Notepad.
+**1. Open the file.** Open it in any text editor, such as Notepad. If you downloaded the zip, it's the `scenes.json` next to `MagGlow.exe`. If you built the app yourself, it's `MagGlow/scenes.json` in this project.
 
 **2. Add your theme.** Find the first line that contains only `[` and paste this right below it:
 
@@ -99,13 +106,13 @@ All the scenes come from one text file, [`MagGlow/scenes.json`](MagGlow/scenes.j
   },
 ```
 
-**3. Update the app.** Save the file and run the install command again:
+**3. Update the app.** Save the file. If you downloaded the zip, just close MagGlow and open it again. If you built it yourself, run the install command again:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-**4. Play it.** MagGlow opens by itself. Go to **Scenes**, and your theme is there:
+**4. Play it.** In MagGlow, go to **Scenes**, and your theme is there:
 
 <div align="center"><img src="docs/theme.webp" width="640" alt="Scenes screen with the new Space theme, containing Mars and Nebula, above Middle-earth"></div>
 
@@ -185,7 +192,17 @@ No strip nearby? Run `MagGlow.exe --demo` to use the simulated one, which is als
 dotnet run --project MagGlow.Tests
 ```
 
+To make the zip for a new release, set `<Version>` in `MagGlow/MagGlow.csproj` and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\release.ps1
+```
+
 MagGlow uses the official [Nanoleaf Open API](https://nanoleaf.atlassian.net/wiki/spaces/nlapid/pages/2296381472).
+
+## Licence
+
+[MIT](LICENSE). Use it, change it and share it, as long as you keep the copyright notice.
 
 ---
 

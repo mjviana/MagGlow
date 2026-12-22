@@ -4,3 +4,5 @@ obj/
 *.user
 # Built app, produced by install.ps1
 MagGlow-App/
+# Download for GitHub Releases, produced by release.ps1
+release/
