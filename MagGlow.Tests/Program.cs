@@ -11,6 +11,24 @@ for (int h = 0; h < 360; h += 7) { var (h2, s2) = Rgb.FromHsv(h, .8).ToHs(); rou
 Check("colour conversion round trip", round);
 Check("junk mDNS packets are ignored", Discovery.Parse([1, 2, 3], "x") is null && Discovery.Parse(Enumerable.Repeat((byte)0xC0, 60).ToArray(), "x") is null);
 
+var (themes, problems) = Theme.Load(Theme.FilePath);
+Check("scenes.json loads", problems.Count == 0 && themes is [{ Name: "Middle-earth", Scenes.Count: 12 }]);
+Check("scene details", themes[0].Scenes[7] is { Name: "The Balrog", Mood: "Shadow and flame", Motion.Name: "Flow", Step: 8, Palette: [{ Hex: "FF2A00" }, _, _, _, { Hex: "FFA500" }] });
+Check("missing scenes.json is fine", Theme.Load("does-not-exist.json") is { Themes.Count: 0, Problems.Count: 0 });
+Check("broken scenes.json is explained", Theme.Parse("[\n{ oops") is { Themes.Count: 0, Problems: [var broken] } && broken.Contains("line 2"));
+Check("wrongly shaped scenes.json is explained", Theme.Parse("{}").Problems.Count == 1 && Theme.Parse("[null, {}, { \"scenes\": [null] }]").Problems.Count == 1);
+var mixed = Theme.Parse("""
+    [{ "name": "Space", "scenes": [
+        { "name": "Mars", "colours": ["#FF4400"] },
+        { "name": "Mars", "colours": ["#FF4400"] },
+        { "name": "Typo", "colours": ["#GG0000"] },
+        { "name": "None" },
+        { "name": "Dance", "colours": ["#FF4400"], "motion": "Jump" },
+        { "name": "Frozen", "colours": ["#FF4400"], "secondsPerStep": 0 },
+    ] }, { "name": "Sea", "scenes": [{ "name": "Deep", "colours": ["#0011FF"], "motion": "fade", "secondsPerStep": 2.5 }] }]
+    """);
+Check("good scenes load beside bad ones", mixed.Themes is [{ Name: "Space", Scenes: [{ Name: "Mars", Step: 40 }] }, { Name: "Sea", Scenes: [{ Motion.Name: "Fade", Step: 25 }] }] && mixed.Problems.Count == 5);
+
 using var fake = new FakeStrip(); using var api = new StripApi("127.0.0.1", fake.Port, null, fake.StreamPort);
 Check("pairing refused while window closed", await api.TryPairAsync() is null);
 fake.PairingOpen = true; Check("pairing", await api.TryPairAsync() == FakeStrip.Token);

@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../MagGlow/Api.cs;../MagGlow/FakeStrip.cs;../MagGlow/Discovery.cs" />
+    <Compile Include="../MagGlow/Api.cs;../MagGlow/FakeStrip.cs;../MagGlow/Discovery.cs;../MagGlow/Ambiences.cs" />
+    <None Include="../MagGlow/scenes.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

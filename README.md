@@ -22,7 +22,7 @@ It works directly over your Wi-Fi, with no account and no cloud.
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/colour.webp" alt="Colour screen with a colour wheel, favourites and a white slider"><br><br><b>🎨 Colour</b><br>A big colour wheel, favourites, warm-to-cool white and exact colour codes.</td>
-    <td width="50%" valign="top"><img src="docs/scenes.webp" alt="Scenes screen with the Middle-earth collection"><br><br><b>🌋 Scenes</b><br>Twelve Middle-earth moods, plus every scene already stored on your strip.</td>
+    <td width="50%" valign="top"><img src="docs/scenes.webp" alt="Scenes screen with the Middle-earth collection"><br><br><b>🌋 Scenes</b><br>Twelve Middle-earth moods or your own themes, plus every scene already stored on your strip.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/create.webp" alt="Create screen with a palette, motion styles and speed"><br><br><b>✨ Create</b><br>Mix up to 7 colours, choose a motion, speed and direction, then save it to the strip.</td>
@@ -43,7 +43,32 @@ The glowing bar at the top previews your lights and names the scene that's playi
 | **Minas Tirith** | The White City at dawn | **Eye of Sauron** | It sees you |
 | **Grey Havens** | The last ship west | **Paths of the Dead** | Ghostly green mist |
 
-Want your own? Add a line to [`Ambiences.cs`](MagGlow/Ambiences.cs).
+## Not a Tolkien fan? Bring your own theme
+
+The scenes live in one plain text file, [`MagGlow/scenes.json`](MagGlow/scenes.json). Edit them, delete them or replace them all:
+
+```json
+[
+  {
+    "name": "Space",
+    "scenes": [
+      {
+        "name": "Mars",
+        "description": "Red dust at sunset",
+        "colours": ["#FF4400", "#661100", "#FFB070"],
+        "motion": "Flow",
+        "secondsPerStep": 6
+      }
+    ]
+  }
+]
+```
+
+- **colours:** 1 to 7 colour codes.
+- **motion:** `Flow`, `Wheel`, `Fade`, `Pulse`, `Highlight` or `Random`.
+- **secondsPerStep:** from 0.1 (fast) to 60 (slow).
+
+Add more blocks for more themes. Then run `install.ps1` (see below) to put your scenes in the app. If there's a mistake in the file, the Scenes screen tells you what to fix.
 
 ## Get started
 
@@ -92,7 +117,8 @@ Open `MagGlow.slnx` in Visual Studio 2026.
 | `MagGlow/MainWindow.xaml` | The interface |
 | `MagGlow/Api.cs` | Talks to the strip |
 | `MagGlow/Discovery.cs` | Finds the strip on the network |
-| `MagGlow/Ambiences.cs` | The Middle-earth scenes |
+| `MagGlow/scenes.json` | The Middle-earth scenes, ready to edit |
+| `MagGlow/Ambiences.cs` | Loads and checks the scenes file |
 | `MagGlow/FakeStrip.cs` | A simulated strip |
 
 No strip nearby? Run `MagGlow.exe --demo` to use the simulated one, which is also how the pictures above were made. Run the checks with:

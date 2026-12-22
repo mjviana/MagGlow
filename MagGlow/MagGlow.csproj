@@ -11,4 +11,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <None Update="scenes.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

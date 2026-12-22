@@ -1,0 +1,98 @@
+// The scenes MagGlow shows above the ones stored on your strip. Change them, or replace them with your own.
+//
+//   colours         1 to 7 colour codes
+//   motion          Flow, Wheel, Fade, Pulse, Highlight or Random
+//   secondsPerStep  0.1 (fast) to 60 (slow)
+//
+// Add another { "name": ..., "scenes": [...] } block for a second theme.
+[
+  {
+    "name": "Middle-earth",
+    "scenes": [
+      {
+        "name": "The Shire",
+        "description": "Green hills, golden evening",
+        "colours": ["#2E8B1E", "#7BC62D", "#FFC83D", "#FF9A2E", "#4FA82A"],
+        "motion": "Flow",
+        "secondsPerStep": 6
+      },
+      {
+        "name": "Rivendell",
+        "description": "Waterfalls at dusk",
+        "colours": ["#FFB35C", "#FFD9A0", "#5FC9C0", "#2F7FA8", "#8E7BD6"],
+        "motion": "Flow",
+        "secondsPerStep": 8
+      },
+      {
+        "name": "Lothlórien",
+        "description": "Silver trees, golden leaves",
+        "colours": ["#FFD36B", "#FFF0C2", "#C9E4FF", "#E8C15A", "#9FD8C8"],
+        "motion": "Fade",
+        "secondsPerStep": 6
+      },
+      {
+        "name": "Rohan",
+        "description": "Wind over the grasslands",
+        "colours": ["#E0A526", "#F6D365", "#5E8C31", "#2F6B2B", "#C97B1E"],
+        "motion": "Flow",
+        "secondsPerStep": 4.5
+      },
+      {
+        "name": "Minas Tirith",
+        "description": "The White City at dawn",
+        "colours": ["#FFFFFF", "#CFE3FF", "#6FA8FF", "#FFFFFF", "#FFD9B0"],
+        "motion": "Flow",
+        "secondsPerStep": 7
+      },
+      {
+        "name": "The One Ring",
+        "description": "Gold with fire inside",
+        "colours": ["#FFB000", "#FF7A00", "#FFC94D", "#FF3C00"],
+        "motion": "Fade",
+        "secondsPerStep": 2.5
+      },
+      {
+        "name": "Mines of Moria",
+        "description": "Torchlight in deep stone",
+        "colours": ["#0B1E3F", "#14305C", "#0B1E3F", "#FF7A1A", "#0A1530"],
+        "motion": "Flow",
+        "secondsPerStep": 7
+      },
+      {
+        "name": "The Balrog",
+        "description": "Shadow and flame",
+        "colours": ["#FF2A00", "#1A0300", "#FF6A00", "#B30000", "#FFA500"],
+        "motion": "Flow",
+        "secondsPerStep": 0.8
+      },
+      {
+        "name": "Mordor",
+        "description": "Lava under black sky",
+        "colours": ["#8A0A00", "#2A0000", "#FF3B00", "#5A0000", "#1A0000"],
+        "motion": "Flow",
+        "secondsPerStep": 4
+      },
+      {
+        "name": "Eye of Sauron",
+        "description": "It sees you",
+        "colours": ["#FF4500", "#FFB000", "#D41400"],
+        "motion": "Pulse",
+        "secondsPerStep": 1.4
+      },
+      {
+        "name": "Paths of the Dead",
+        "description": "Ghostly green mist",
+        "colours": ["#00FF8C", "#0B5C3E", "#7CFFC4", "#02301F"],
+        "motion": "Fade",
+        "secondsPerStep": 4
+      },
+      {
+        "name": "Grey Havens",
+        "description": "The last ship west",
+        "colours": ["#FF9E6D", "#FFC9A3", "#9DB8D9", "#4F7FB5", "#C79BD1"],
+        "motion": "Fade",
+        "secondsPerStep": 9
+      }
+    ]
+  }
+]

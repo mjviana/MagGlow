@@ -128,7 +128,7 @@ public partial class MainWindow : Window
         if (i.Mode != "effect" || _streaming) Mark(null);
         if (i.Mode == "hs") { if (_tab == 0) { Wheel.Show(i.Hue, i.Sat / 100.0); Hex.Text = "#" + Wheel.Value.Hex; } SetLook([Rgb.FromHsv(i.Hue, i.Sat / 100.0)]); }
         else if (i.Mode == "ct") { Ct.Value = i.Ct; SetLook([Rgb.FromKelvin(i.Ct)]); }
-        else if (!_streaming && _api is { } a) { var n = await a.GetSceneAsync(); Mark(n.StartsWith('*') || n == "" ? null : n); if (_scenes.FirstOrDefault(s => s.Name == n) is { } s) SetLook(s.Palette, true); else if (Ambience.MiddleEarth.FirstOrDefault(x => x.Name == n) is { } m) SetLook(m.Palette, true); }
+        else if (!_streaming && _api is { } a) { var n = await a.GetSceneAsync(); Mark(n.StartsWith('*') || n == "" ? null : n); if (_scenes.FirstOrDefault(s => s.Name == n) is { } s) SetLook(s.Palette, true); else if (_themes.SelectMany(t => t.Scenes).FirstOrDefault(x => x.Name == n) is { } m) SetLook(m.Palette, true); }
         _sync = false; Dimmer();
     }
 
@@ -229,12 +229,17 @@ public partial class MainWindow : Window
 
     // ---------------------------------------------------------------- scenes
 
+    readonly (List<Theme> Themes, List<string> Problems) _file = Theme.Load(Theme.FilePath);
+    List<Theme> _themes => _file.Themes; List<string> _problems => _file.Problems;
     void BuildScenes()
     {
         Scenes.Children.Clear(); _cards.Clear();
-        Heading("Middle-earth");
-        foreach (var x in Ambience.MiddleEarth)
-            Card(x.Name, x.Mood, x.Palette, async a => { await a.SetStateAsync(on: true); await a.WriteEffectAsync(false, x.Name, x.Motion, x.Palette, x.Step, true); });
+        foreach (var p in _problems) Scenes.Children.Add(new TextBlock { Text = p, Width = 870, TextWrapping = TextWrapping.Wrap, Margin = new(2, 0, 0, 12), Style = (Style)FindResource("Label") });
+        foreach (var t in _themes)
+        {
+            Heading(t.Name);
+            foreach (var x in t.Scenes) Card(x.Name, x.Mood, x.Palette, async a => { await a.SetStateAsync(on: true); await a.WriteEffectAsync(false, x.Name, x.Motion, x.Palette, x.Step, true); });
+        }
         Heading("On your strip");
         foreach (var sc in _scenes) Card(sc.Name, null, sc.Palette, async a => { await a.SetStateAsync(on: true); await a.PlaySceneAsync(sc.Name); });
         if (_scenes.Count == 0) Scenes.Children.Add(new TextBlock { Text = "No scenes on the strip yet. Make one under Create.", Style = (Style)FindResource("Label") });

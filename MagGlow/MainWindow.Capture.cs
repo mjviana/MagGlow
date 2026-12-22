@@ -87,7 +87,7 @@ public partial class MainWindow
         Ct.Value = 3000; await Expect("white slider", () => _fake!.State["colorMode"]!.ToString() == "ct"); Bri.Value = 90;
         string Marked() => string.Join(",", _cards.Where(c => c.Mark.Visibility == Visibility.Visible).Select(c => c.Name));
         Tab(1); Button Named(string n) => Scenes.Children.OfType<Button>().First(b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
-        foreach (var x in Ambience.MiddleEarth) { Click(Named(x.Name)); await Expect(x.Name, () => _fake!.Playing == x.Name && Marked() == x.Name); }
+        foreach (var x in _themes.SelectMany(t => t.Scenes)) { Click(Named(x.Name)); await Expect(x.Name, () => _fake!.Playing == x.Name && Marked() == x.Name); }
         Click(Named("Minas Tirith")); await Shot("2b-bright");
         Click(Named("Mordor")); await Task.Delay(300);
         await Shot("2a-middle-earth"); ScenesTab.ScrollToEnd(); Click(Named("Sunset")); await Expect("scene card", () => _fake!.Playing == "Sunset"); await Shot("2-scenes");
