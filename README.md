@@ -1,0 +1,100 @@
+<div align="center">
+
+<img src="docs/icon.png" width="112" alt="MagGlow icon">
+
+# MagGlow
+
+**A beautiful Windows app for your Secretlab MAGRGB lights.**
+
+Pick a colour, play a scene, build your own effects or paint the strip by hand.<br>
+It works directly over your Wi-Fi, with no account and no cloud.
+
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0A84FF?style=flat-square)
+![.NET 11](https://img.shields.io/badge/.NET-11-5E5CE6?style=flat-square)
+![C# and WPF](https://img.shields.io/badge/C%23-WPF-BF5AF2?style=flat-square)
+
+<img src="docs/demo.webp" width="860" alt="MagGlow in action: choosing colours, playing Middle-earth scenes, creating an effect and painting the strip">
+
+</div>
+
+## What it does
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/colour.webp" alt="Colour screen with a colour wheel, favourites and a white slider"><br><br><b>🎨 Colour</b><br>A big colour wheel, favourites, warm-to-cool white and exact colour codes.</td>
+    <td width="50%" valign="top"><img src="docs/scenes.webp" alt="Scenes screen with the Middle-earth collection"><br><br><b>🌋 Scenes</b><br>Twelve Middle-earth moods, plus every scene already stored on your strip.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/create.webp" alt="Create screen with a palette, motion styles and speed"><br><br><b>✨ Create</b><br>Mix up to 7 colours, choose a motion, speed and direction, then save it to the strip.</td>
+    <td width="50%" valign="top"><img src="docs/paint.webp" alt="Paint screen showing a rainbow across the strip"><br><br><b>🖌️ Paint</b><br>Drag colours across the strip, blend from end to end, or go full rainbow.</td>
+  </tr>
+</table>
+
+The glowing bar at the top previews your lights and names the scene that's playing. Changes made in the Nanoleaf phone app show up too.
+
+## A light for every corner of Middle-earth
+
+| Calm | | Dramatic | |
+|---|---|---|---|
+| **The Shire** | Green hills, golden evening | **The One Ring** | Gold with fire inside |
+| **Rivendell** | Waterfalls at dusk | **Mines of Moria** | Torchlight in deep stone |
+| **Lothlórien** | Silver trees, golden leaves | **The Balrog** | Shadow and flame |
+| **Rohan** | Wind over the grasslands | **Mordor** | Lava under black sky |
+| **Minas Tirith** | The White City at dawn | **Eye of Sauron** | It sees you |
+| **Grey Havens** | The last ship west | **Paths of the Dead** | Ghostly green mist |
+
+Want your own? Add a line to [`Ambiences.cs`](MagGlow/Ambiences.cs).
+
+## Get started
+
+You need Windows 10 or 11, the [.NET 11 SDK](https://dotnet.microsoft.com/download), and a strip that's already set up in the Nanoleaf phone app.
+
+**1. Install.** Download this repository, open a terminal in its folder and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+This builds MagGlow and adds it to your desktop and Start menu.
+
+**2. Pair, just once.** Open MagGlow. When it finds your strip, open the strip's settings in the Nanoleaf phone app and tap **Connect to API**.
+
+That's it. From then on, MagGlow reconnects by itself.
+
+## Will it work with my strip?
+
+| Strip | Works? |
+|---|---|
+| MAGRGB, Wi-Fi model **NL72S2** (firmware 4.0.0) | ✅ Tested |
+| Other Wi-Fi strips that offer **Connect to API** in the Nanoleaf app | 🤞 Probably, but untested |
+| Older Bluetooth/Thread MAGRGB (**NL62**) | ❌ No |
+
+## Good to know
+
+- **Keep MagGlow open while painting.** It sends the picture continuously. Colours, scenes and effects carry on without it.
+- **Use it on a network you trust.** The strip only accepts unencrypted commands on the local network.
+- **Your strip's access key stays on your PC**, encrypted for your Windows account in `%USERPROFILE%\.magglow`.
+
+## For developers
+
+Open `MagGlow.slnx` in Visual Studio 2026.
+
+| File | What's inside |
+|---|---|
+| `MagGlow/MainWindow.xaml` | The interface |
+| `MagGlow/Api.cs` | Talks to the strip |
+| `MagGlow/Discovery.cs` | Finds the strip on the network |
+| `MagGlow/Ambiences.cs` | The Middle-earth scenes |
+| `MagGlow/FakeStrip.cs` | A simulated strip |
+
+No strip nearby? Run `MagGlow.exe --demo` to use the simulated one, which is also how the pictures above were made. Run the checks with:
+
+```powershell
+dotnet run --project MagGlow.Tests
+```
+
+MagGlow uses the official [Nanoleaf Open API](https://nanoleaf.atlassian.net/wiki/spaces/nlapid/pages/2296381472).
+
+---
+
+<sub>An unofficial fan project, not affiliated with or endorsed by Secretlab, Nanoleaf or the rights holders of The Lord of the Rings.</sub>

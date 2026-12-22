@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+*.user
+# Built app, produced by install.ps1
+MagGlow-App/

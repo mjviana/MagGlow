@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MagGlow.Tests/MagGlow.Tests.csproj" />
+  <Project Path="MagGlow/MagGlow.csproj" />
+</Solution>
