@@ -22,10 +22,10 @@ It works directly over your Wi-Fi, with no account and no cloud.
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/colour.webp" alt="Colour screen with a colour wheel, favourites and a white slider"><br><br><b>🎨 Colour</b><br>A big colour wheel, favourites, warm-to-cool white and exact colour codes.</td>
-    <td width="50%" valign="top"><img src="docs/scenes.webp" alt="Scenes screen with the Middle-earth collection"><br><br><b>🌋 Scenes</b><br>Twelve Middle-earth moods or your own themes, plus every scene already stored on your strip.</td>
+    <td width="50%" valign="top"><img src="docs/scenes.webp" alt="Scenes screen with the Middle-earth collection"><br><br><b>🌋 Scenes</b><br>Twelve Middle-earth moods or your own themes, plus every scene already stored on your strip. Point at one to see it move.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/create.webp" alt="Create screen with a palette, motion styles and speed"><br><br><b>✨ Create</b><br>Mix up to 7 colours, choose a motion, speed and direction, then save it to the strip.</td>
+    <td width="50%" valign="top"><img src="docs/create.webp" alt="Create screen with a palette, motion styles, a live preview and speed"><br><br><b>✨ Create</b><br>Mix up to 7 colours, choose a motion, speed and direction, and watch a live preview. Then save it to the strip.</td>
     <td width="50%" valign="top"><img src="docs/paint.webp" alt="Paint screen showing a rainbow across the strip"><br><br><b>🖌️ Paint</b><br>Drag colours across the strip, blend from end to end, or go full rainbow.</td>
   </tr>
 </table>
@@ -157,14 +157,21 @@ These all use the same three colours: `"#FF2D55"`, `"#FFBE1E"` and `"#1E78FF"`.
 | Other Wi-Fi strips that offer **Connect to API** in the Nanoleaf app | 🤞 Probably, but untested |
 | Older Bluetooth/Thread MAGRGB (**NL62**) | ❌ No |
 
+## Light and dark
+
+MagGlow follows Windows: if your PC uses light mode, so does MagGlow. You can also choose **Light** or **Dark** yourself in Settings, behind the gear.
+
+<div align="center"><img src="docs/light.webp" width="640" alt="MagGlow in light mode, showing the scenes"></div>
+
 ## Good to know
 
 - **What's new?** Every version is listed in the [changelog](CHANGELOG.md).
-- **Keep MagGlow open while painting.** It sends the picture continuously. Colours, scenes and effects carry on without it.
+- **A painting needs MagGlow running**, because it sends the picture continuously. The window can be closed. MagGlow remembers your painting and carries on with it after a restart, unless you've chosen something else since. Colours, scenes and effects carry on without MagGlow.
 - **The lights turn off with your PC** when it shuts down, restarts or signs out, as long as MagGlow is running. You can switch this off in Settings, behind the gear.
+- **They can turn on with it too.** In Settings, switch on **Start with Windows**, which opens MagGlow quietly next to the clock when you sign in. Then switch on **Turn on with this PC**, and your lights come back as you left them.
 - **Closing the window doesn't quit MagGlow.** It stays next to the clock, in the small drawer behind the arrow. Click its icon to open it again, or right-click it for **Settings** and **Exit**.
 
-<div align="center"><img src="docs/settings.webp" width="640" alt="Settings sheet with the Turn off with this PC switch"></div>
+<div align="center"><img src="docs/settings.webp" width="640" alt="Settings sheet with a choice of appearance and three switches: Start with Windows, Turn on with this PC and Turn off with this PC"></div>
 
 - **Use it on a network you trust.** The strip only accepts unencrypted commands on the local network.
 
@@ -186,8 +193,11 @@ Open `MagGlow.slnx` in Visual Studio 2026.
 | File | What's inside |
 |---|---|
 | `MagGlow/MainWindow.xaml` | The interface |
+| `MagGlow/Appearance.cs` | The colours for light and dark mode |
+| `MagGlow/MotionPreview.cs` | The moving previews in Scenes and Create |
 | `MagGlow/Api.cs` | Talks to the strip |
 | `MagGlow/Tray.cs` | The icon next to the clock |
+| `MagGlow/AutoStart.cs` | Starts MagGlow with Windows |
 | `MagGlow/Discovery.cs` | Finds the strip on the network |
 | `MagGlow/scenes.json` | The Middle-earth scenes, ready to edit |
 | `MagGlow/Ambiences.cs` | Loads and checks the scenes file |

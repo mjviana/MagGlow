@@ -7,7 +7,7 @@
     <ApplicationIcon>MagGlow.ico</ApplicationIcon>
     <AssemblyTitle>MagGlow</AssemblyTitle>
     <Description>MagGlow</Description>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>

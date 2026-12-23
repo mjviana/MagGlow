@@ -12,7 +12,7 @@ if (mode === 'theme') {
   const sharp = require('sharp'), [rec, theme, docs, sheet] = args;
   const rounded = (w, h, r) => [{ input: Buffer.from(`<svg width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${r}"/></svg>`), blend: 'dest-in' }];
   const still = (from, name) => sharp(from).composite(rounded(1920, 1400, 32)).webp({ quality: 92 }).toFile(path.join(docs, name + '.webp'));
-  await Promise.all([...['colour', 'settings', 'scenes', 'create', 'paint', 'pair'].map(n => still(path.join(rec, n + '.png'), n)), still(path.join(theme, 'scenes.png'), 'theme')]);
+  await Promise.all([...['colour', 'light', 'settings', 'scenes', 'create', 'paint', 'pair'].map(n => still(path.join(rec, n + '.png'), n)), still(path.join(theme, 'scenes.png'), 'theme')]);
 
   const times = fs.readFileSync(path.join(rec, 'times.txt'), 'utf8').trim().split(/\r?\n/).map(Number);
   const names = fs.readdirSync(rec).filter(f => /^f\d+/.test(f)).sort(), frames = [];

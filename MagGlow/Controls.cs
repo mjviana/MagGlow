@@ -50,7 +50,7 @@ public sealed class ColorWheel : FrameworkElement
     Point C => new(ActualWidth / 2, ActualHeight / 2);
     protected override void OnRender(DrawingContext d)
     {
-        d.DrawEllipse(Disk, new Pen(new SolidColorBrush(Color.FromArgb(IsKeyboardFocused ? (byte)200 : (byte)40, 255, 255, 255)), 2), C, R, R);
+        d.DrawEllipse(Disk, new Pen(Appearance.Brush(IsKeyboardFocused ? "Focused" : "Edge"), 2), C, R, R);
         double a = Hue * Math.PI / 180; var p = new Point(C.X + Math.Cos(a) * R * Sat, C.Y + Math.Sin(a) * R * Sat);
         d.DrawEllipse(new SolidColorBrush(Color.FromArgb(60, 0, 0, 0)), null, p + new Vector(0, 2), 17, 17);
         d.DrawEllipse(Value.Brush(), new Pen(Brushes.White, 4), p, 13, 13);
@@ -82,14 +82,15 @@ public sealed class PillSlider : Slider
     protected override void OnRender(DrawingContext d)
     {
         double w = ActualWidth, h = ActualHeight, r = h / 2, x = r + T * (w - h);
-        d.DrawRoundedRectangle(Track ?? new SolidColorBrush(Color.FromArgb(34, 255, 255, 255)), null, new(0, 0, w, h), r, r);
+        d.DrawRoundedRectangle(Track ?? Appearance.Brush("Fill"), null, new(0, 0, w, h), r, r);
+        if (Track != null && Appearance.IsLight) d.DrawRoundedRectangle(null, new Pen(Appearance.Brush("Edge"), 1), new(.5, .5, w - 1, h - 1), r, r);   // its white end would vanish on a white card
         if (Track is null)
         {
-            d.DrawRoundedRectangle(Brushes.WhiteSmoke, null, new(0, 0, x + r, h), r, r);
-            d.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(50, 0, 0, 0)), 1.5), new(x, r), r - 4, r - 4);
+            d.DrawRoundedRectangle(Appearance.Brush("Level"), null, new(0, 0, x + r, h), r, r);
+            d.DrawEllipse(null, new Pen(Appearance.Brush("Knob"), 1.5), new(x, r), r - 4, r - 4);
         }
         else { d.DrawEllipse(new SolidColorBrush(Color.FromArgb(50, 0, 0, 0)), null, new(x, r + 1), r - 2, r - 2); d.DrawEllipse(null, new Pen(Brushes.White, 4), new(x, r), r - 5, r - 5); }
-        if (IsKeyboardFocused) d.DrawRoundedRectangle(null, new Pen(Brushes.White, 2), new(-3, -3, w + 6, h + 6), r + 3, r + 3);
+        if (IsKeyboardFocused) d.DrawRoundedRectangle(null, new Pen(Appearance.Brush("Focused"), 2), new(-3, -3, w + 6, h + 6), r + 3, r + 3);
     }
     void Pick(Point p) => Value = Math.Round(Minimum + Math.Clamp((p.X - ActualHeight / 2) / (ActualWidth - ActualHeight), 0, 1) * (Maximum - Minimum));
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e) { Focus(); CaptureMouse(); Pick(e.GetPosition(this)); e.Handled = true; }
@@ -112,7 +113,7 @@ public sealed class PaintStrip : FrameworkElement
     {
         d.DrawRectangle(Brushes.Transparent, null, new(0, 0, ActualWidth, ActualHeight));
         double w = ActualWidth / Zones;
-        for (int i = 0; i < Zones; i++) d.DrawRoundedRectangle(Colours[i].Brush(), new Pen(new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), 1), new(i * w + 1.5, 1, w - 3, ActualHeight - 2), 6, 6);
+        for (int i = 0; i < Zones; i++) d.DrawRoundedRectangle(Colours[i].Brush(), new Pen(Appearance.Brush("Edge"), 1), new(i * w + 1.5, 1, w - 3, ActualHeight - 2), 6, 6);
     }
     void Paint(Point p)
     {

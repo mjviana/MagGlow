@@ -46,7 +46,9 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 public record StripInfo(string Name, string Model, string Firmware, bool On, int Brightness, int BrightnessMin,
                         int Hue, int Sat, int Ct, int CtMin, int CtMax, string Mode);
 
-public record Scene(string Name, List<Rgb> Palette);
+/// <summary>A scene stored on the strip. The motion is null if MagGlow doesn't know it.</summary>
+/// <param name="Step">Tenths of a second per step.</param>
+public record Scene(string Name, List<Rgb> Palette, Motion? Motion = null, int Step = 10, bool Right = true);
 
 public record Motion(string Name, string Uuid, bool Directional, bool Delay = true)
 {
@@ -131,8 +133,12 @@ public sealed class StripApi(string host, int port, string? token = null, int st
     public async Task<List<Scene>> GetScenesAsync()
     {
         var a = JsonNode.Parse(await Write(new() { ["command"] = "requestAll" }))?["animations"]?.AsArray() ?? [];
-        return a.Where(x => x?["animName"] != null).Select(x => new Scene(x!["animName"]!.ToString(),
-            (x["hexPalette"] as JsonArray ?? []).Select(h => Rgb.Parse(h?.ToString() ?? "")).OfType<Rgb>().ToList())).ToList();
+        return a.Where(x => x?["animName"] != null).Select(x =>
+        {
+            string? Option(string n) => (x!["pluginOptions"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(o => o["name"]?.ToString() == n)?["value"]?.ToString();
+            return new Scene(x!["animName"]!.ToString(), (x["hexPalette"] as JsonArray ?? []).Select(h => Rgb.Parse(h?.ToString() ?? "")).OfType<Rgb>().ToList(),
+                Motion.All.FirstOrDefault(m => m.Uuid == x["pluginUuid"]?.ToString()), int.TryParse(Option("transTime"), out int t) && t > 0 ? t : 10, Option("linDirection") != "left");
+        }).ToList();
     }
 
     public async Task<HashSet<string>> GetMotionsAsync()
