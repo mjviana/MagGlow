@@ -62,7 +62,7 @@ public sealed class FakeStrip : IDisposable
     (int, string) Handle(string verb, string path, string body)
     {
         if (path == "/api/v1/new") return PairingOpen ? (200, $$"""{"auth_token":"{{Token}}"}""") : (403, "");
-        if (!path.StartsWith($"/api/v1/{Token}/")) return (401, "");
+        if (!path.StartsWith($"/api/v1/{Token}/", StringComparison.Ordinal)) return (401, "");
         path = path[$"/api/v1/{Token}/".Length..];
         var j = body.Length > 0 ? JsonNode.Parse(body)!.AsObject() : null;
         switch (verb, path)

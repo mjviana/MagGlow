@@ -106,7 +106,7 @@ All the scenes come from one text file, [`MagGlow/scenes.json`](MagGlow/scenes.j
   },
 ```
 
-**3. Update the app.** Save the file. If you downloaded the zip, just close MagGlow and open it again. If you built it yourself, run the install command again:
+**3. Update the app.** Save the file. If you downloaded the zip, exit MagGlow (right-click its icon next to the clock) and open it again. If you built it yourself, run the install command again:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
@@ -159,8 +159,13 @@ These all use the same three colours: `"#FF2D55"`, `"#FFBE1E"` and `"#1E78FF"`.
 
 ## Good to know
 
+- **What's new?** Every version is listed in the [changelog](CHANGELOG.md).
 - **Keep MagGlow open while painting.** It sends the picture continuously. Colours, scenes and effects carry on without it.
-- **The lights turn off with your PC** when it shuts down, restarts or signs out, as long as MagGlow is open or minimised. You can switch this off in Settings, behind the gear.
+- **The lights turn off with your PC** when it shuts down, restarts or signs out, as long as MagGlow is running. You can switch this off in Settings, behind the gear.
+- **Closing the window doesn't quit MagGlow.** It stays next to the clock, in the small drawer behind the arrow. Click its icon to open it again, or right-click it for **Settings** and **Exit**.
+
+<div align="center"><img src="docs/settings.webp" width="640" alt="Settings sheet with the Turn off with this PC switch"></div>
+
 - **Use it on a network you trust.** The strip only accepts unencrypted commands on the local network.
 
 ## Where your strip's key is kept
@@ -170,7 +175,7 @@ When you pair, the strip gives MagGlow an access key. MagGlow needs it to contro
 - **Where it is:** in `%USERPROFILE%\.magglow\settings.json`, outside this project, so it can't end up in your repository by accident. Everyone who installs MagGlow pairs with their own strip and gets their own key.
 - **How it's protected:** it's encrypted with [Windows Data Protection](https://learn.microsoft.com/dotnet/standard/security/how-to-use-data-protection) for your Windows account. Windows manages the encryption key, and MagGlow never stores or sees it. Copying the file to another PC or Windows account doesn't reveal the access key.
 - **What it doesn't protect against:** programs running under your own Windows account can decrypt it. It's also sent unencrypted over your local network with each command, because that's all the strip supports.
-- **How to start over:** close MagGlow, delete `settings.json` and pair again.
+- **How to start over:** exit MagGlow, delete `settings.json` and pair again.
 
 The code is in [`Settings.cs`](MagGlow/Settings.cs).
 
@@ -182,6 +187,7 @@ Open `MagGlow.slnx` in Visual Studio 2026.
 |---|---|
 | `MagGlow/MainWindow.xaml` | The interface |
 | `MagGlow/Api.cs` | Talks to the strip |
+| `MagGlow/Tray.cs` | The icon next to the clock |
 | `MagGlow/Discovery.cs` | Finds the strip on the network |
 | `MagGlow/scenes.json` | The Middle-earth scenes, ready to edit |
 | `MagGlow/Ambiences.cs` | Loads and checks the scenes file |
@@ -190,8 +196,10 @@ Open `MagGlow.slnx` in Visual Studio 2026.
 No strip nearby? Run `MagGlow.exe --demo` to use the simulated one, which is also how the pictures above were made. Run the checks with:
 
 ```powershell
-dotnet run --project MagGlow.Tests
+powershell -ExecutionPolicy Bypass -File .claude\skills\check\scripts\check.ps1
 ```
+
+If you use Claude Code, the project comes with three skills: `check` lints and tests, `update-readme` refreshes this page and its pictures, and `ship-it` publishes a new version.
 
 To make the zip for a new release, set `<Version>` in `MagGlow/MagGlow.csproj` and run:
 

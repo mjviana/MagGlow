@@ -1,0 +1,13 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+# Rules that don't suit a small app. Everything else in "latest-recommended" must pass.
+# Plain fields are fine: no other program uses these classes.
+dotnet_diagnostic.CA1051.severity = none
+# The window and the app live as long as the program, and clean up when they close.
+dotnet_diagnostic.CA1001.severity = none
+# Short parameter names in drawing code.
+dotnet_diagnostic.CA1725.severity = none

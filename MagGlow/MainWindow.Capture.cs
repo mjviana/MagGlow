@@ -30,7 +30,7 @@ public partial class MainWindow
         async Task Still(string n) { await Task.Delay(700); SavePicture(At(n), 2); }
 
         // Still pictures
-        await Still("colour"); Tab(1); Press(Named("Rivendell")); await Still("scenes");
+        await Still("colour"); Press(Gear); await Still("settings"); Press(Done); Tab(1); Press(Named("Rivendell")); await Still("scenes");
         Tab(2); Press(Named("The Shire")); await SendEffect(false); await Still("create");
         Tab(3); Rainbow_Click(this, new()); await Still("paint");
         Clear_Click(this, new()); Tab(0); Aim(Rgb.FromHsv(265, .85)); PickColour(); await Task.Delay(500);
@@ -42,7 +42,7 @@ public partial class MainWindow
         var pointer = new System.Windows.Shapes.Path { Data = Geometry.Parse("M0,0 L0,22 L5.5,17 L9,25 L13,23.2 L9.6,15.6 L17,15.6 Z"), Fill = Brushes.White, Stroke = Brushes.Black, StrokeThickness = 1.4, RenderTransform = tip, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
         Root.Children.Add(pointer);
         bool rolling = true; var times = new List<string>(); var clock = System.Diagnostics.Stopwatch.StartNew();
-        async Task Roll() { for (int n = 0; rolling; n++) { long t = clock.ElapsedMilliseconds; times.Add(((int)(t / Slow)).ToString()); SavePicture(At($"f{n:0000}"), 1.5); await Task.Delay((int)Math.Max(1, 66 * Slow - (clock.ElapsedMilliseconds - t))); } times.Add(((int)(clock.ElapsedMilliseconds / Slow)).ToString()); }
+        async Task Roll() { for (int n = 0; rolling; n++) { long t = clock.ElapsedMilliseconds; times.Add(((int)(t / Slow)).ToString(System.Globalization.CultureInfo.InvariantCulture)); SavePicture(At($"f{n:0000}"), 1.5); await Task.Delay((int)Math.Max(1, 66 * Slow - (clock.ElapsedMilliseconds - t))); } times.Add(((int)(clock.ElapsedMilliseconds / Slow)).ToString(System.Globalization.CultureInfo.InvariantCulture)); }
         var roll = Roll();
         Point Mid(FrameworkElement e, double fx = .5, double fy = .5) => e.TranslatePoint(new(e.ActualWidth * fx, e.ActualHeight * fy), Root);
         async Task Glide(int ms, Func<double, Point> where, Action<double>? act = null)
@@ -68,7 +68,7 @@ public partial class MainWindow
             await Glide(600, e => Mid(Paint, from + .015 + (to - from - .03) * e), e => { for (int z = (int)(from * 30); z <= Math.Min(29, (from + (to - from) * e) * 30); z++) Paint.Colours[z] = Wheel.Value; Paint.Changed(); });
         }
         var rainbow = PaintTab.Children.OfType<StackPanel>().Last().Children.OfType<Button>().ElementAt(2); await Wait(400); await To(Mid(rainbow)); Press(rainbow); await Wait(1500);
-        rolling = false; await roll; await Task.WhenAll(_saves); File.WriteAllLines(Path.Combine(_shots!, "times.txt"), times); Close();
+        rolling = false; await roll; await Task.WhenAll(_saves); File.WriteAllLines(Path.Combine(_shots!, "times.txt"), times); Exit();
     }
 
     async Task TakeShots()
@@ -93,15 +93,17 @@ public partial class MainWindow
         await Shot("2a-middle-earth"); ScenesTab.ScrollToEnd(); Click(Named("Sunset")); await Expect("scene card", () => _fake!.Playing == "Sunset"); await Shot("2-scenes");
         Tab(2); await SendEffect(true); await Expect("save effect", () => Marked() == "My effect" && _scenes.Any(x => x.Name == "My effect")); await Shot("3-create");
         Tab(3); Rainbow_Click(this, new()); await Task.Delay(1000); await Expect("paint survives lost frames", () => { lock (_fake!.Leds) return _fake.Leds.Count == 300 && _fake.Leds[150].G == 255 && _fake.Frames > 6; }); await Shot("4-paint");
-        Tab(0); Click((Button)Swatches.Children[0]); await Task.Delay(400); int sent = _fake!.Frames; await Expect("colour ends painting", () => !_streaming && _fake.Frames == sent && Marked() == ""); 
+        Tab(0); Click((Button)Swatches.Children[0]); await Task.Delay(400); int sent = _fake!.Frames; await Expect("colour ends painting", () => !_streaming && _fake.Frames == sent && Marked() == "");
         await _api!.PlaySceneAsync("Candy"); _touched = DateTime.MinValue; await Refresh(); await Expect("scene started from the phone is marked", () => Marked() == "Candy" && NowText.Text == "Candy"); Tab(3);
         Power.IsChecked = false; Power_Click(this, new()); await Expect("power", () => !_fake!.State["on"]!["value"]!.GetValue<bool>());
         bool On() => _fake!.State["on"]!["value"]!.GetValue<bool>();
         await _api!.SetStateAsync(on: true); OffSwitch.IsChecked = false; OffSwitch_Click(this, new()); TurnOffForShutdown(); await Expect("lights stay on at shutdown when switched off", On);
         OffSwitch.IsChecked = true; OffSwitch_Click(this, new()); TurnOffForShutdown(); await Expect("lights turn off at shutdown", () => !On());
+        Close(); await Expect("closing hides the window", () => !IsVisible); Reveal(); await Expect("opening shows it again", () => IsVisible);
+        Min_Click(this, new()); await Expect("minimising hides the window", () => !IsVisible); await _api!.SetStateAsync(on: true); TurnOffForShutdown(); await Expect("lights turn off at shutdown while hidden", () => !On()); Reveal();
         Tab(1); Click(Gear); await Expect("settings open", () => SettingsPanel.IsVisible && OffSwitch.IsChecked == true); await Shot("6-settings");
         Click(Done); await Expect("settings close", () => !SettingsPanel.IsVisible); await Shot("7-closed");
         ShowPairing("Secretlab MAGRGB 50C"); await Shot("5-pair");
-        File.WriteAllLines(Path.Combine(_shots!, "log.txt"), log); Close();
+        File.WriteAllLines(Path.Combine(_shots!, "log.txt"), log); Exit();
     }
 }

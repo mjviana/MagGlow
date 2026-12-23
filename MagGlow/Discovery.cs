@@ -31,7 +31,7 @@ public static class Discovery
                 var ask = Task.Run(async () =>
                 {
                     while (true) { await u.SendAsync(Question(), new IPEndPoint(IPAddress.Parse("224.0.0.251"), 5353), end.Token); await Task.Delay(1000, end.Token); }
-                });
+                }, end.Token);
                 while (true)
                 {
                     var r = await u.ReceiveAsync(end.Token);
@@ -76,7 +76,7 @@ public static class Discovery
                 else if (type == 33) port = U(data + 4);
                 else if (type == 16)
                     for (int o = data; o < pos; o += d[o] + 1)
-                    { var t = Encoding.UTF8.GetString(d, o + 1, d[o]); if (t.StartsWith("eui64=")) id = t[6..]; }
+                    { var t = Encoding.UTF8.GetString(d, o + 1, d[o]); if (t.StartsWith("eui64=", StringComparison.Ordinal)) id = t[6..]; }
             }
             return name is null ? null : new(name.Replace("." + Service, "", StringComparison.OrdinalIgnoreCase), from, port, id);
         }

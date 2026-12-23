@@ -41,8 +41,29 @@ public partial class MainWindow : Window
         SetLook([Wheel.Value]); Hex.Text = "#" + Wheel.Value.Hex; BriText.Text = "80%"; OffSwitch.IsChecked = _settings.OffAtShutdown; _ready = true;
         Loaded += async (_, _) => { if (_shots != null) await Capture(); else await Run(); };
         Loaded += async (_, _) => await KeepPainting();
-        Closed += (_, _) => { _stop.Cancel(); _api?.Dispose(); _fake?.Dispose(); };
+        if (!demo) _tray = new(Reveal, () => { Reveal(); if (!SettingsPanel.IsVisible) Gear_Click(this, new()); }, Exit);
+        Closed += (_, _) => { _tray?.Dispose(); _stop.Cancel(); _api?.Dispose(); _fake?.Dispose(); };
     }
+
+    // ---------------------------------------------------------------- window
+
+    readonly Tray? _tray; bool _exiting;
+    /// <summary>Closing the window keeps MagGlow running next to the clock, so it can turn the lights off with the PC.</summary>
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (!_exiting && (_tray != null || _shots != null))
+        {
+            e.Cancel = true; Hide();
+            if (_tray != null && !_settings.TrayHintShown) { _tray.Hint(); _settings.TrayHintShown = true; _settings.Save(); }
+        }
+        base.OnClosing(e);
+    }
+    public void Reveal()
+    {
+        Show(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        if (_shots is null) Activate();
+    }
+    public void Exit() { _exiting = true; Close(); }
 
     // ---------------------------------------------------------------- connection
 
@@ -84,9 +105,12 @@ public partial class MainWindow : Window
     /// <summary>Windows closes the app right after this returns, so it waits (briefly) for the strip to answer.</summary>
     public void TurnOffForShutdown()
     {
+        _exiting = _shots is null;
         if (!_settings.OffAtShutdown || _api is not { } a) return;
         _streaming = false;
-        try { Task.Run(() => a.SetStateAsync(on: false)).Wait(3000); } catch (AggregateException) { }
+        a.CancelPending();
+        // The strip sometimes needs over a second. Windows gives an app about five.
+        try { Task.Run(() => a.SetStateAsync(on: false)).Wait(4000); } catch (AggregateException) { }
     }
 
     async Task Connect()
@@ -159,7 +183,7 @@ public partial class MainWindow : Window
 
     // ---------------------------------------------------------------- sending: only the newest value of each kind goes out
 
-    class Want { public bool? On; public int? Bri; public (int, int)? Hs; public int? Ct; public bool Paint; }
+    sealed class Want { public bool? On; public int? Bri; public (int, int)? Hs; public int? Ct; public bool Paint; }
     Want _want = new(); bool _pushing;
     async void Push()
     {
@@ -249,7 +273,7 @@ public partial class MainWindow : Window
     void Bri_Changed(object s, RoutedPropertyChangedEventArgs<double> e) { if (!_ready || _sync) return; BriText.Text = $"{(int)Bri.Value}%"; _want.Bri = (int)Bri.Value; Push(); }
     void Ct_Changed(object s, RoutedPropertyChangedEventArgs<double> e) { if (!_ready || _sync) return; Mark(null); SetLook([Rgb.FromKelvin(Ct.Value)]); Power.IsChecked = true; _want.On = true; _want.Hs = null; _want.Ct = (int)Ct.Value; Push(); }
     void Hex_KeyDown(object s, KeyEventArgs e) { if (e.Key == Key.Enter && Rgb.Parse(Hex.Text) is { } c) { Aim(c); PickColour(); } }
-    void Min_Click(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    void Min_Click(object s, RoutedEventArgs e) => Close();
     void Close_Click(object s, RoutedEventArgs e) => Close();
 
     // ---------------------------------------------------------------- scenes
@@ -292,8 +316,17 @@ public partial class MainWindow : Window
         card.Children.Add(text);
         var mark = new Grid();
         mark.Children.Add(new Border { CornerRadius = new(20), BorderBrush = Brushes.White, BorderThickness = new(3) });
-        mark.Children.Add(new Border { Width = 26, Height = 26, CornerRadius = new(13), Background = Brushes.White, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 11, 11, 0),
-            Child = new TextBlock { Text = "\uE73E", FontFamily = new("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 13, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+        mark.Children.Add(new Border
+        {
+            Width = 26,
+            Height = 26,
+            CornerRadius = new(13),
+            Background = Brushes.White,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new(0, 11, 11, 0),
+            Child = new TextBlock { Text = "\uE73E", FontFamily = new("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 13, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+        });
         card.Children.Add(mark);
         var b = new Button { Content = card, Padding = new(0), Margin = new(0, 0, 13, 13), Background = Brushes.Transparent };
         System.Windows.Automation.AutomationProperties.SetName(b, title);

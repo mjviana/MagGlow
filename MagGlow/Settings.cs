@@ -15,6 +15,7 @@ public class Settings
     public int Port { get; set; }
     public string SecretToken { get; set; } = "";
     public bool OffAtShutdown { get; set; } = true;
+    public bool TrayHintShown { get; set; }
 
     public string? GetToken()
     {

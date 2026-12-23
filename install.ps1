@@ -9,7 +9,9 @@ if ($LASTEXITCODE -ne 0) { throw 'The build failed, so nothing was installed.' }
 
 foreach ($p in Get-Process MagGlow -ErrorAction SilentlyContinue) {
     if ($p.Path -eq $exe -or $p.Path -eq (Join-Path $source 'MagGlow.exe')) {
-        [void]$p.CloseMainWindow()
+        # Closing the window only hides MagGlow, so ask it to exit. Versions before 1.2.0 do not know this signal.
+        $exit = $null
+        if ([Threading.EventWaitHandle]::TryOpenExisting('MagGlow.Exit', [ref]$exit)) { [void]$exit.Set(); $exit.Dispose() } else { [void]$p.CloseMainWindow() }
         if (-not $p.WaitForExit(5000)) { $p.Kill(); $p.WaitForExit() }
     }
 }

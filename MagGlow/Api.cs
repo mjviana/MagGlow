@@ -88,6 +88,9 @@ public sealed class StripApi(string host, int port, string? token = null, int st
         return token = JsonNode.Parse(await r.Content.ReadAsStringAsync())?["auth_token"]?.GetValue<string>();
     }
 
+    /// <summary>Drops requests still waiting for an answer, so the next one goes out at once.</summary>
+    public void CancelPending() => _http.CancelPendingRequests();
+
     async Task<string> Send(HttpMethod m, string path, JsonNode? body = null)
     {
         using var q = new HttpRequestMessage(m, $"{token}/{path}");
@@ -142,9 +145,14 @@ public sealed class StripApi(string host, int port, string? token = null, int st
     /// <summary>Plays an effect; with save it is also stored on the strip.</summary>
     public Task WriteEffectAsync(bool save, string name, Motion m, IReadOnlyList<Rgb> colours, int transTime, bool right) => Write(new()
     {
-        ["command"] = save ? "add" : "display", ["animType"] = "plugin", ["animName"] = name, ["colorType"] = "HSB",
+        ["command"] = save ? "add" : "display",
+        ["animType"] = "plugin",
+        ["animName"] = name,
+        ["colorType"] = "HSB",
         ["hexPalette"] = new JsonArray([.. colours.Select(c => (JsonNode)c.Hex)]),
-        ["pluginType"] = "color", ["pluginUuid"] = m.Uuid, ["pluginOptions"] = m.Options(transTime, right, colours.Count),
+        ["pluginType"] = "color",
+        ["pluginUuid"] = m.Uuid,
+        ["pluginOptions"] = m.Options(transTime, right, colours.Count),
     });
 
     public Task StartStreamAsync() => Write(new() { ["command"] = "display", ["animType"] = "extControl", ["extControlVersion"] = "v2" });

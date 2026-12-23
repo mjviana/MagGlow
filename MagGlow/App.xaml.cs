@@ -1,10 +1,11 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 namespace MagGlow;
+
 public partial class App : Application
 {
     [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processId);
-    EventWaitHandle? _show;
+    EventWaitHandle? _show, _exit;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -18,10 +19,11 @@ public partial class App : Application
             if (!first) { AllowSetForegroundWindow(-1); _show.Set(); Shutdown(); return; }
             ThreadPool.RegisterWaitForSingleObject(_show, (_, _) => Dispatcher.BeginInvoke(() =>
             {
-                if (MainWindow is not { } w) return;
-                if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
-                w.Activate();
+                (MainWindow as MagGlow.MainWindow)?.Reveal();
             }), null, Timeout.Infinite, false);
+            // Lets install.ps1 close MagGlow, since closing the window only hides it.
+            _exit = new EventWaitHandle(false, EventResetMode.AutoReset, "MagGlow.Exit");
+            ThreadPool.RegisterWaitForSingleObject(_exit, (_, _) => Dispatcher.BeginInvoke(() => (MainWindow as MagGlow.MainWindow)?.Exit()), null, Timeout.Infinite, false);
         }
         SessionEnding += (_, _) => (MainWindow as MagGlow.MainWindow)?.TurnOffForShutdown();
         new MainWindow(demo, s >= 0 ? e.Args[s + 1] : null).Show();

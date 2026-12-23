@@ -3,15 +3,20 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>MagGlow.ico</ApplicationIcon>
     <AssemblyTitle>MagGlow</AssemblyTitle>
     <Description>MagGlow</Description>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Windows Forms is only used for the icon next to the clock (Tray.cs) -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="MagGlow.ico" />
     <None Update="scenes.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

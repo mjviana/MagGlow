@@ -7,6 +7,19 @@
     <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
       <Rectangle Margin="-3" RadiusX="16" RadiusY="16" Stroke="#CCFFFFFF" StrokeThickness="2"/></ControlTemplate></Setter.Value></Setter></Style>
     <Style x:Key="Label" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="FontSize" Value="13"/><Setter Property="Margin" Value="0,0,0,10"/></Style>
+    <Style TargetType="ContextMenu">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/><Setter Property="FontSize" Value="14"/><Setter Property="HasDropShadow" Value="False"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+        <Border Margin="10" Background="#1C1C22" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="14" Padding="6" MinWidth="190"><Border.Effect><DropShadowEffect ShadowDepth="2" BlurRadius="10" Opacity=".45"/></Border.Effect><StackPanel IsItemsHost="True"/></Border>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+        <Border x:Name="b" Background="Transparent" CornerRadius="9" Padding="12,8"><ContentPresenter ContentSource="Header"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="#22FFFFFF"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator"><Border Height="1" Margin="12,5" Background="{StaticResource Line}"/></ControlTemplate></Setter.Value></Setter></Style>
     <Style TargetType="Button">
       <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Background" Value="#22FFFFFF"/><Setter Property="FontSize" Value="14"/>
       <Setter Property="Padding" Value="20,9"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>

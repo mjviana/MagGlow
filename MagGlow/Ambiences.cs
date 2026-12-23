@@ -12,8 +12,8 @@ public record Theme(string Name, List<Ambience> Scenes)
 {
     public static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "scenes.json");
 
-    record ThemeJson(string? Name, List<SceneJson?>? Scenes);
-    record SceneJson(string? Name, string? Description, List<string?>? Colours, string? Motion, double? SecondsPerStep);
+    sealed record ThemeJson(string? Name, List<SceneJson?>? Scenes);
+    sealed record SceneJson(string? Name, string? Description, List<string?>? Colours, string? Motion, double? SecondsPerStep);
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
     /// <summary>Reads the scenes. Mistakes are described in Problems, and every scene without one still loads.</summary>
